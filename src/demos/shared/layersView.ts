@@ -10,7 +10,7 @@ export function mountLayers(ctx: Ctx) {
   const els: Record<Layer['kind'], HTMLElement> = { upload: upload.el, shortcuts: shortcuts.el, syncStatus: sync.el }
   ctx.stage.append(upload.el, shortcuts.el, sync.el)
 
-  let state: State = initial
+  let state: State = (ctx.initial as State) ?? initial
 
   function update(f: (s: State) => State, what?: string) {
     const next = f(state)
@@ -47,7 +47,7 @@ export function mountLayers(ctx: Ctx) {
   shortcuts.closeBtn.onclick = () => update(onEscape, '안내창 닫기')
   sync.okBtn.onclick = () => update(onEscape, '동기화 상태 확인')
   // 시간
-  setInterval(() => update(tick), 300)
+  if (!ctx.frozen) setInterval(() => update(tick), 300)
 
   render()
   return { update }

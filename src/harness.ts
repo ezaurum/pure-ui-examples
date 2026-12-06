@@ -23,6 +23,10 @@ export type Ctx = {
   /** 지금 상태를 옆에 보여 준다 (고친 뒤에서만 쓴다) */
   showState: (state: unknown) => void
   params: URLSearchParams
+  /** 카탈로그에서 넣어 준 상태. 있으면 이 상태에서 시작한다 */
+  initial?: unknown
+  /** 카탈로그에서는 시간과 서버를 멈춘다. 키와 버튼은 살아 있다 */
+  frozen: boolean
 }
 
 export type Demo = {
@@ -36,6 +40,8 @@ export type Demo = {
   dialog?: (ctx: Ctx) => void
   dialogNote?: string
   tests: string
+  /** 카탈로그에 올릴 상태들. 고친 뒤 화면에 그대로 넣는다 */
+  states: { name: string; state: unknown }[]
   sources: { before: string[]; after: string[]; dialog?: string[] }
 }
 

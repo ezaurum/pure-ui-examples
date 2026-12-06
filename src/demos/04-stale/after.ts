@@ -4,11 +4,11 @@ import { initial, onFailure, onResponse, select, selectedId, type Detail } from 
 import { detailView } from '../shared/detailView'
 import { getDoc } from '../shared/fakeApi'
 
-export function after({ stage, log, showState }: Ctx) {
+export function after({ stage, log, showState, initial: given }: Ctx) {
   const view = detailView()
   stage.append(view.el)
 
-  let state: Detail = initial
+  let state: Detail = (given as Detail) ?? initial
 
   function update(f: (s: Detail) => Detail) {
     const next = f(state)

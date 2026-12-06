@@ -4,11 +4,11 @@ import { arrived, initial, onResult, showNoticeFailure, toResult, type Call, typ
 import { call } from '../shared/fakeApi'
 import { screenView } from '../shared/screenView'
 
-export function after({ stage, log, showState, params }: Ctx) {
+export function after({ stage, log, showState, params, initial: given, frozen }: Ctx) {
   const view = screenView(params)
   stage.append(view.el)
 
-  let state: Screen = initial
+  let state: Screen = (given as Screen) ?? initial
 
   // 상태 → DOM
   function render() {
@@ -28,7 +28,7 @@ export function after({ stage, log, showState, params }: Ctx) {
 
   // 이벤트 → 상태. 화면이 열리면서 세 호출이 같이 나간다
   const calls: Call[] = ['list', 'notices', 'user']
-  for (const name of calls) {
+  for (const name of frozen ? [] : calls) {
     call(name, view.plan[name]).then(reply => {
       state = onResult(state, toResult(name, reply))
       log(`${name} 응답 ${reply.status} → 화면 단계: ${state.status}`)

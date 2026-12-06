@@ -107,3 +107,13 @@ dialog.win::backdrop { background: rgb(20 30 50 / 0.12); }
 dialog.win.upload { translate: -240px -20px; }
 dialog.win.shortcuts { translate: -90px 50px; }
 dialog.win.sync { translate: -220px 0; }
+
+/* 카탈로그 */
+.catalog { margin: 10px 0 16px; }
+.tabs.states { flex-wrap: wrap; }
+#edit {
+  width: 100%; min-height: 150px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+  font: 12.5px/1.55 ui-monospace, 'JetBrains Mono', monospace; resize: vertical;
+}
+.error-text { color: var(--danger); font-size: 14px; }
+.frozen .plans, .frozen .plan { display: none; }

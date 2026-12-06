@@ -3,11 +3,11 @@ import type { Ctx } from '../../harness'
 import { initial, onChatEnter, type Chat } from '../../core/input'
 import { chatView, simulateKoreanEnter } from '../shared/chatView'
 
-export function after({ stage, log, showState }: Ctx) {
+export function after({ stage, log, showState, initial: given }: Ctx) {
   const view = chatView()
   stage.append(view.el)
 
-  let state: Chat = initial
+  let state: Chat = (given as Chat) ?? initial
 
   // 상태 → DOM
   function render() {
