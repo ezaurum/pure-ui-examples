@@ -117,3 +117,13 @@ dialog.win.sync { translate: -220px 0; }
 }
 .error-text { color: var(--danger); font-size: 14px; }
 .frozen .plans, .frozen .plan { display: none; }
+
+/* 코드 색 */
+.hljs-comment { color: #7a8494; font-style: italic; }
+.hljs-keyword, .hljs-literal { color: #8a3fc4; }
+.hljs-string, .hljs-regexp { color: #1f7a4d; }
+.hljs-number { color: #b5560a; }
+.hljs-title, .hljs-title.function_ { color: #2456b8; }
+.hljs-title.class_, .hljs-type, .hljs-built_in { color: #0e7490; }
+.hljs-attr, .hljs-property, .hljs-params { color: var(--ink); }
+.hljs-subst { color: var(--ink); }

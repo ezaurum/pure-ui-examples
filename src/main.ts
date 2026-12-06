@@ -12,6 +12,18 @@ import { after as after4 } from './demos/04-stale/after'
 import { before as before5 } from './demos/05-overlap/before'
 import { after as after5 } from './demos/05-overlap/after'
 import testResults from './test-results.json'
+import hljs from 'highlight.js/lib/core'
+import typescript from 'highlight.js/lib/languages/typescript'
+
+hljs.registerLanguage('typescript', typescript)
+
+/** 코드를 색을 입혀 보여 준다. */
+function codeBlock(source: string | undefined) {
+  const pre = h('pre', { class: 'code' })
+  if (source === undefined) pre.textContent = '(없음)'
+  else pre.innerHTML = hljs.highlight(source, { language: 'typescript' }).value
+  return pre
+}
 
 const raw = import.meta.glob(['./demos/**/*.ts', './core/*.ts'], {
   query: '?raw',
@@ -135,7 +147,7 @@ function testSection(path: string) {
   return [
     h('p', {}, `브라우저 없이 값만 넣어서 확인한다. ${cases.length}개 중 ${passed}개 통과 (npm test).`),
     h('ul', { class: 'tests' }, ...cases.map(c => h('li', { class: c.status }, c.title))),
-    h('details', {}, h('summary', {}, file), h('pre', { class: 'code' }, raw[path] ?? '(없음)')),
+    h('details', {}, h('summary', {}, file), codeBlock(raw[path])),
   ]
 }
 
@@ -235,7 +247,7 @@ if (!demo) {
       : [h('p', {}, '유닛 테스트로는 쓸 수 없다. 닫을지, 보낼지, 받을지를 정하는 코드가 이벤트 핸들러 안에서 DOM을 직접 건드리고, 값을 넣고 값을 받을 함수가 없다. 확인하려면 화면을 띄워 그 순간을 만들어야 한다. 게다가 핸들러 하나씩은 맞게 동작한다. 버그는 둘이 만나는 곳에 있는데, 그 만남을 담은 코드가 없다.')]),
     h('h2', {}, '코드'),
     ...(demo.sources[variant === 'catalog' ? 'after' : variant] ?? []).map(path =>
-      h('details', { open: !path.includes('/shared/') }, h('summary', {}, path.replace('./', 'src/')), h('pre', { class: 'code' }, raw[path] ?? '(없음)')),
+      h('details', { open: !path.includes('/shared/') }, h('summary', {}, path.replace('./', 'src/')), codeBlock(raw[path])),
     ),
   )
 
