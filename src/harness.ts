@@ -39,10 +39,16 @@ export type Demo = {
   /** 같은 판단을 브라우저의 <dialog>에 얹은 판. 있는 상황에만 있다 */
   dialog?: (ctx: Ctx) => void
   dialogNote?: string
+  /** 같은 core 를 Vue 로 감싼 판. 있는 상황에만 있다 */
+  vue?: (ctx: Ctx) => void
+  vueNote?: string
+  /** 같은 core 를 React 로 감싼 판 */
+  react?: (ctx: Ctx) => void
+  reactNote?: string
   tests: string
   /** 카탈로그에 올릴 상태들. 고친 뒤 화면에 그대로 넣는다 */
   states: { name: string; state: unknown }[]
-  sources: { before: string[]; after: string[]; dialog?: string[] }
+  sources: { before: string[]; after: string[]; dialog?: string[]; vue?: string[]; react?: string[] }
 }
 
 /** 창 안에서 지금 보이는 첫 버튼이나 입력창에 포커스를 준다. */

@@ -1,7 +1,10 @@
+import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   base: './',
+  plugins: [vue()],
+  esbuild: { jsx: 'automatic' },
   server: { host: '0.0.0.0', port: 5173 },
   test: {
     include: ['src/**/*.test.ts'],

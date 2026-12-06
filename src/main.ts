@@ -13,19 +13,23 @@ import { before as before5 } from './demos/05-overlap/before'
 import { after as after5 } from './demos/05-overlap/after'
 import testResults from './test-results.json'
 import hljs from 'highlight.js/lib/core'
+import javascript from 'highlight.js/lib/languages/javascript'
 import typescript from 'highlight.js/lib/languages/typescript'
+import xml from 'highlight.js/lib/languages/xml'
 
 hljs.registerLanguage('typescript', typescript)
+hljs.registerLanguage('javascript', javascript)
+hljs.registerLanguage('xml', xml)
 
 /** 코드를 색을 입혀 보여 준다. */
-function codeBlock(source: string | undefined) {
+function codeBlock(source: string | undefined, path = '') {
   const pre = h('pre', { class: 'code' })
   if (source === undefined) pre.textContent = '(없음)'
-  else pre.innerHTML = hljs.highlight(source, { language: 'typescript' }).value
+  else pre.innerHTML = hljs.highlight(source, { language: path.endsWith('.vue') ? 'xml' : 'typescript' }).value
   return pre
 }
 
-const raw = import.meta.glob(['./demos/**/*.ts', './core/*.ts'], {
+const raw = import.meta.glob(['./demos/**/*.ts', './demos/**/*.vue', './demos/**/*.tsx', './core/*.ts'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -47,12 +51,18 @@ const demos: Demo[] = [
       { name: '다 올림', state: { layers: [{ kind: 'upload', phase: 'done' }], percent: 100 } },
     ],
     dialog: dialog1,
+    vue: ctx => void import('./demos/01-esc/vue').then(m => m.vue(ctx)), // 그 판을 볼 때만 Vue를 받아 온다
+    react: ctx => void import('./demos/01-esc/ReactDemo').then(m => m.react(ctx)),
+    reactNote: '같은 core/layers.ts 를 React 로 감쌌다. useReducer 의 리듀서가 순수 함수를 부르기만 한다. core 와 유닛 테스트는 한 줄도 바뀌지 않았다.',
+    vueNote: '같은 core/layers.ts 를 Vue 로 감쌌다. 상태는 ref 하나에 두고, 바꿀 때는 순수 함수만 거친다. core 와 유닛 테스트는 한 줄도 바뀌지 않았다.',
     dialogNote: '창을 <dialog>로 띄우면 쌓이는 순서와 ESC를 누가 받는지는 브라우저가 한다. layerProps와 화면 전체의 ESC 리스너가 필요 없다. 그래도 onEscape는 남는다. 올리는 중이면 닫지 않고 되묻는다는 것은 앱의 판단이다. ESC를 계속 눌러 보면 업로드창은 닫히지 않는다.',
     tests: './core/layers.test.ts',
     sources: {
       before: ['./demos/01-esc/before.ts'],
       after: ['./core/layers.ts', './demos/01-esc/after.ts', './demos/shared/layersView.ts'],
       dialog: ['./core/layers.ts', './demos/01-esc/dialog.ts', './demos/shared/dialogLayersView.ts'],
+      vue: ['./demos/01-esc/VueDemo.vue', './core/layers.ts'],
+      react: ['./demos/01-esc/ReactDemo.tsx', './core/layers.ts'],
     },
   },
   {
@@ -147,7 +157,7 @@ function testSection(path: string) {
   return [
     h('p', {}, `브라우저 없이 값만 넣어서 확인한다. ${cases.length}개 중 ${passed}개 통과 (npm test).`),
     h('ul', { class: 'tests' }, ...cases.map(c => h('li', { class: c.status }, c.title))),
-    h('details', {}, h('summary', {}, file), codeBlock(raw[path])),
+    h('details', {}, h('summary', {}, file), codeBlock(raw[path], path)),
   ]
 }
 
@@ -156,7 +166,7 @@ const params = new URLSearchParams(location.search)
 const index = Number(params.get('demo') ?? 0) - 1
 const demo = demos[index]
 const v = params.get('v')
-const variant = v === 'after' ? 'after' : v === 'catalog' ? 'catalog' : v === 'dialog' && demo?.dialog ? 'dialog' : 'before'
+const variant = v === 'after' ? 'after' : v === 'catalog' ? 'catalog' : v === 'dialog' && demo?.dialog ? 'dialog' : v === 'vue' && demo?.vue ? 'vue' : v === 'react' && demo?.react ? 'react' : 'before'
 
 const nav = h(
   'nav',
@@ -174,7 +184,7 @@ if (!demo) {
       'ul',
       { class: 'index' },
       ...demos.map((d, i) =>
-        h('li', {}, d.title, ' ', h('a', { href: `?demo=${i + 1}&v=before` }, '고치기 전'), ' ', h('a', { href: `?demo=${i + 1}&v=after` }, '고친 뒤'), ' ', d.dialog ? h('a', { href: `?demo=${i + 1}&v=dialog` }, '<dialog>로') : '', ' ', h('a', { href: `?demo=${i + 1}&v=catalog` }, '카탈로그')),
+        h('li', {}, d.title, ' ', h('a', { href: `?demo=${i + 1}&v=before` }, '고치기 전'), ' ', h('a', { href: `?demo=${i + 1}&v=after` }, '고친 뒤'), ' ', d.dialog ? h('a', { href: `?demo=${i + 1}&v=dialog` }, '<dialog>로') : '', ' ', d.vue ? h('a', { href: `?demo=${i + 1}&v=vue` }, 'Vue로') : '', ' ', d.react ? h('a', { href: `?demo=${i + 1}&v=react` }, 'React로') : '', ' ', h('a', { href: `?demo=${i + 1}&v=catalog` }, '카탈로그')),
       ),
     ),
   )
@@ -220,9 +230,11 @@ if (!demo) {
   app.append(
     h('h1', {}, demo.title),
     h('p', {}, demo.problem),
-    h('div', { class: 'tabs' }, link('before', '고치기 전'), link('after', '고친 뒤'), demo.dialog ? link('dialog', '<dialog>로') : '', link('catalog', '카탈로그')),
+    h('div', { class: 'tabs' }, link('before', '고치기 전'), link('after', '고친 뒤'), demo.dialog ? link('dialog', '<dialog>로') : '', demo.vue ? link('vue', 'Vue로') : '', demo.react ? link('react', 'React로') : '', link('catalog', '카탈로그')),
     variant === 'after' ? h('p', { class: 'fix' }, demo.fix) : '',
     variant === 'dialog' ? h('p', { class: 'fix' }, demo.dialogNote ?? '') : '',
+    variant === 'vue' ? h('p', { class: 'fix' }, demo.vueNote ?? '') : '',
+    variant === 'react' ? h('p', { class: 'fix' }, demo.reactNote ?? '') : '',
     variant === 'catalog' ? catalogBar() : h('ol', { class: 'steps' }, ...demo.steps.map(s => h('li', {}, s))),
     h(
       'div',
@@ -247,7 +259,7 @@ if (!demo) {
       : [h('p', {}, '유닛 테스트로는 쓸 수 없다. 닫을지, 보낼지, 받을지를 정하는 코드가 이벤트 핸들러 안에서 DOM을 직접 건드리고, 값을 넣고 값을 받을 함수가 없다. 확인하려면 화면을 띄워 그 순간을 만들어야 한다. 게다가 핸들러 하나씩은 맞게 동작한다. 버그는 둘이 만나는 곳에 있는데, 그 만남을 담은 코드가 없다.')]),
     h('h2', {}, '코드'),
     ...(demo.sources[variant === 'catalog' ? 'after' : variant] ?? []).map(path =>
-      h('details', { open: !path.includes('/shared/') }, h('summary', {}, path.replace('./', 'src/')), codeBlock(raw[path])),
+      h('details', { open: !path.includes('/shared/') }, h('summary', {}, path.replace('./', 'src/')), codeBlock(raw[path], path)),
     ),
   )
 
