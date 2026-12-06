@@ -1,13 +1,14 @@
 // 창 스택. 떠 있는 창을 배열 하나로 둔다. 마지막 것이 맨 위다.
 
 export type Layer =
-  | { kind: 'upload'; phase: 'uploading' | 'confirmCancel' | 'done' }
+  | { kind: 'upload'; phase: 'uploading' | 'confirmCancel'; percent: number } // 진행률은 올리는 동안에만 있다
+  | { kind: 'upload'; phase: 'done' }
   | { kind: 'shortcuts' }
   | { kind: 'syncStatus' }
 
-export type State = { layers: Layer[]; percent: number }
+export type State = { layers: Layer[] }
 
-export const initial: State = { layers: [], percent: 0 }
+export const initial: State = { layers: [] }
 
 const replaceTop = (s: State, layer: Layer): State => ({ ...s, layers: [...s.layers.slice(0, -1), layer] })
 
@@ -18,7 +19,7 @@ export function open(s: State, layer: Layer): State {
 }
 
 export function startUpload(s: State): State {
-  return open({ ...s, percent: 0 }, { kind: 'upload', phase: 'uploading' })
+  return open(s, { kind: 'upload', phase: 'uploading', percent: 0 })
 }
 
 /** ESC. 화면 전체에서 한 군데서만 듣고 이 함수에 넘긴다. */
@@ -39,11 +40,18 @@ export function cancelUpload(s: State): State {
 
 /** 시간이 흘렀다. 올리는 중이면 1% 나아간다. 되묻는 동안에도 업로드는 계속된다. */
 export function tick(s: State): State {
-  const upload = s.layers.find(l => l.kind === 'upload')
-  if (!upload || upload.phase === 'done') return s
-  const percent = Math.min(100, s.percent + 1)
-  if (percent < 100) return { ...s, percent }
-  return { percent, layers: s.layers.map(l => (l.kind === 'upload' ? { ...l, phase: 'done' } : l)) }
+  if (!s.layers.some(l => l.kind === 'upload' && l.phase !== 'done')) return s
+  return { ...s, layers: s.layers.map(advance) }
+}
+
+function advance(l: Layer): Layer {
+  if (l.kind !== 'upload' || l.phase === 'done') return l
+  return l.percent >= 99 ? { kind: 'upload', phase: 'done' } : { ...l, percent: l.percent + 1 }
+}
+
+/** 그릴 때 쓸 진행률. 다 올린 뒤에는 100이다. */
+export function percentOf(l: Layer & { kind: 'upload' }): number {
+  return l.phase === 'done' ? 100 : l.percent
 }
 
 /** 브라우저가 창을 닫았다(<dialog>의 close). 상태가 따라간다. */

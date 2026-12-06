@@ -1,7 +1,7 @@
 // <dialog>로 띄울 때의 얇은 부분. 쌓이는 순서, 뒤쪽 입력 막기, 포커스 옮기기와 되돌리기는 <dialog>가 한다.
 // 여기서는 상태에 맞춰 열고 닫고, 닫아 달라는 요청을 상태로 넘긴다. 판단은 없다.
 import { focusFirst, hasVisibleFocus, type Ctx } from '../../harness'
-import { cancelUpload, initial, onClosed, onEscape, tick, type Layer, type State } from '../../core/layers'
+import { cancelUpload, initial, onClosed, onEscape, tick, type Layer, type State, percentOf } from '../../core/layers'
 import { shortcutsWindow, syncWindow, uploadWindow } from './windows'
 
 export function mountDialogLayers(ctx: Ctx) {
@@ -27,7 +27,7 @@ export function mountDialogLayers(ctx: Ctx) {
     for (const layer of state.layers) {
       const el = els[layer.kind]
       if (!el.open) el.showModal() // 연 순서대로 위에 쌓인다. 뒤쪽은 브라우저가 막는다
-      if (layer.kind === 'upload') upload.show(layer.phase, state.percent)
+      if (layer.kind === 'upload') upload.show(layer.phase, percentOf(layer))
     }
     // 창 안의 내용이 바뀌어 포커스 받던 버튼이 사라졌으면 그 창의 첫 버튼으로 옮긴다
     const top = state.layers.at(-1)

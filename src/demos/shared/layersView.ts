@@ -1,6 +1,6 @@
 // 창 스택의 얇은 부분. 이벤트를 상태로 옮기고, 상태를 DOM으로 옮긴다. 판단은 없다.
 import { focusFirst, hasVisibleFocus, type Ctx } from '../../harness'
-import { cancelUpload, initial, layerProps, onEscape, tick, type Layer, type State } from '../../core/layers'
+import { cancelUpload, initial, layerProps, onEscape, percentOf, tick, type Layer, type State } from '../../core/layers'
 import { shortcutsWindow, syncWindow, uploadWindow } from './windows'
 
 export function mountLayers(ctx: Ctx) {
@@ -28,7 +28,7 @@ export function mountLayers(ctx: Ctx) {
       el.hidden = false
       el.style.zIndex = String(p.zIndex + 1)
       el.inert = p.inert // 맨 위가 아닌 창은 키도 클릭도 받지 않는다
-      if (p.layer.kind === 'upload') upload.show(p.layer.phase, state.percent)
+      if (p.layer.kind === 'upload') upload.show(p.layer.phase, percentOf(p.layer))
     }
     const top = props.find(p => p.autoFocus)
     if (top && !hasVisibleFocus(els[top.layer.kind])) focusFirst(els[top.layer.kind])

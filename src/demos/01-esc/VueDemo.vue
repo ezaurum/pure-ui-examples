@@ -3,7 +3,7 @@
 // core 는 한 줄도 바뀌지 않았고, 유닛 테스트도 그대로다.
 import { computed, nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef, watch } from 'vue'
 import type { Ctx } from '../../harness'
-import { cancelUpload, initial, layerProps, onEscape, open, startUpload, tick, type State } from '../../core/layers'
+import { cancelUpload, initial, layerProps, onEscape, open, startUpload, tick, type State, percentOf } from '../../core/layers'
 
 const props = defineProps<{ ctx: Ctx }>()
 
@@ -27,7 +27,7 @@ const top = computed(() => {
 })
 watch(top, async () => {
   await nextTick()
-  const win = root.value?.querySelector<HTMLElement>('.win:not([inert])')
+  const win = root.value?.querySelector<HTMLElement>('.win[data-autofocus]')
   if (win && !win.contains(document.activeElement)) win.querySelector('button')?.focus()
 })
 
@@ -63,12 +63,13 @@ onUnmounted(() => {
       :data-win="p.layer.kind"
       :style="{ zIndex: p.zIndex + 1 }"
       :inert="p.inert"
+      :data-autofocus="p.autoFocus || undefined"
     >
       <template v-if="p.layer.kind === 'upload'">
         <h3>파일 업로드</h3>
-        <div class="track"><div class="bar" :style="{ width: state.percent + '%' }" /></div>
+        <div class="track"><div class="bar" :style="{ width: percentOf(p.layer) + '%' }" /></div>
         <p class="status">
-          {{ p.layer.phase === 'done' ? '업로드 완료' : `report.pdf 올리는 중 ${state.percent}%` }}
+          {{ p.layer.phase === 'done' ? '업로드 완료' : `report.pdf 올리는 중 ${percentOf(p.layer)}%` }}
         </p>
         <div v-if="p.layer.phase === 'uploading'" class="row">
           <button @click="update(onEscape, '업로드 취소 버튼')">업로드 취소</button>

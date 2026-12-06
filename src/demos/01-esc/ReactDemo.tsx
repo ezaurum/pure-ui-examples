@@ -3,7 +3,7 @@
 import { useEffect, useReducer, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import type { Ctx } from '../../harness'
-import { cancelUpload, initial, layerProps, onEscape, open, startUpload, tick, type State } from '../../core/layers'
+import { cancelUpload, initial, layerProps, onEscape, open, startUpload, tick, type State, percentOf } from '../../core/layers'
 
 type Action = 'escape' | 'startUpload' | 'openHelp' | 'cancelUpload' | 'tick'
 
@@ -40,7 +40,7 @@ function ReactDemo({ ctx }: { ctx: Ctx }) {
   const topLayer = state.layers.at(-1)
   const top = topLayer ? topLayer.kind + ('phase' in topLayer ? topLayer.phase : '') : ''
   useEffect(() => {
-    const win = root.current?.querySelector<HTMLElement>('.win:not([inert])')
+    const win = root.current?.querySelector<HTMLElement>('.win[data-autofocus]')
     if (win && !win.contains(document.activeElement)) win.querySelector('button')?.focus()
   }, [top])
 
@@ -66,14 +66,14 @@ function ReactDemo({ ctx }: { ctx: Ctx }) {
       </div>
 
       {layers.map(p => (
-        <section key={p.layer.kind} className={`win ${p.layer.kind}`} data-win={p.layer.kind} style={{ zIndex: p.zIndex + 1 }} inert={p.inert}>
+        <section key={p.layer.kind} className={`win ${p.layer.kind}`} data-win={p.layer.kind} style={{ zIndex: p.zIndex + 1 }} inert={p.inert} data-autofocus={p.autoFocus || undefined}>
           {p.layer.kind === 'upload' && (
             <>
               <h3>파일 업로드</h3>
               <div className="track">
-                <div className="bar" style={{ width: `${state.percent}%` }} />
+                <div className="bar" style={{ width: `${percentOf(p.layer)}%` }} />
               </div>
-              <p className="status">{p.layer.phase === 'done' ? '업로드 완료' : `report.pdf 올리는 중 ${state.percent}%`}</p>
+              <p className="status">{p.layer.phase === 'done' ? '업로드 완료' : `report.pdf 올리는 중 ${percentOf(p.layer)}%`}</p>
               {p.layer.phase === 'uploading' && (
                 <div className="row">
                   <button onClick={() => act('escape', '업로드 취소 버튼')}>업로드 취소</button>
