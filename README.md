@@ -1,5 +1,9 @@
 # 화면 = f(상태) 예시
 
+바탕이 된 글: [Pure UI](https://rauchg.com/2015/pure-ui) (Guillermo Rauch, 2015)
+
+돌아가는 것: https://ezaurum.com/pure-ui-examples/
+
 상황마다 고치기 전(창과 호출이 각자 처리)과 고친 뒤(상태 하나를 거침)가 있다.
 
 | | 상황 | 순수 함수 | 고치기 전 / 고친 뒤 |
