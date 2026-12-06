@@ -1,8 +1,10 @@
 import { h, type Ctx, type Demo } from './harness'
 import { before as before1 } from './demos/01-esc/before'
 import { after as after1 } from './demos/01-esc/after'
+import { dialog as dialog1 } from './demos/01-esc/dialog'
 import { before as before2 } from './demos/02-focus/before'
 import { after as after2 } from './demos/02-focus/after'
+import { dialog as dialog2 } from './demos/02-focus/dialog'
 import { before as before3 } from './demos/03-ime/before'
 import { after as after3 } from './demos/03-ime/after'
 import { before as before4 } from './demos/04-stale/before'
@@ -22,13 +24,16 @@ const demos: Demo[] = [
     title: '1. ESC를 눌렀더니 업로드창이 닫혔다',
     problem: '업로드 중에 그 위에 뜬 안내창을 끄려고 ESC를 눌렀다. 두 창이 각자 ESC를 들어서 둘 다 닫힌다.',
     fix: '떠 있는 창을 배열 하나로 두고 ESC는 한 군데서만 듣는다. 맨 위 창만 닫히고, 올리는 중인 업로드창은 닫히는 대신 되묻는다.',
-    steps: ['"업로드 시작"을 누른다', '"단축키 안내"를 누른다', 'ESC를 누른다', '(고친 뒤) ESC를 한 번 더 누른다'],
+    steps: ['"업로드 시작"을 누른다', '"단축키 안내"를 누르거나 ? 키를 누른다', 'ESC를 누른다', '(고친 뒤) ESC를 한 번 더 누른다'],
     before: before1,
     after: after1,
+    dialog: dialog1,
+    dialogNote: '창을 <dialog>로 띄우면 쌓이는 순서와 ESC를 누가 받는지는 브라우저가 한다. layerProps와 화면 전체의 ESC 리스너가 필요 없다. 그래도 onEscape는 남는다. 올리는 중이면 닫지 않고 되묻는다는 것은 앱의 판단이다. ESC를 계속 눌러 보면 업로드창은 닫히지 않는다.',
     tests: './core/layers.test.ts',
     sources: {
       before: ['./demos/01-esc/before.ts'],
       after: ['./core/layers.ts', './demos/01-esc/after.ts', './demos/shared/layersView.ts'],
+      dialog: ['./core/layers.ts', './demos/01-esc/dialog.ts', './demos/shared/dialogLayersView.ts'],
     },
   },
   {
@@ -38,10 +43,13 @@ const demos: Demo[] = [
     steps: ['"업로드 시작"을 누른다', '1.5초 뒤 동기화 상태 팝업이 업로드창을 가린다', '아무것도 누르지 말고 Enter나 Space를 누른다', '오른쪽 "지금 키를 받는 곳"을 본다'],
     before: before2,
     after: after2,
+    dialog: dialog2,
+    dialogNote: '이 버그는 상태로 끌어올 것이 없다. 창을 <dialog>로 띄우면 브라우저가 뒤쪽 입력을 막고, 포커스를 맨 위 창으로 옮기고, 닫으면 원래 자리로 돌려준다.',
     tests: './core/layers.test.ts',
     sources: {
       before: ['./demos/02-focus/before.ts'],
       after: ['./core/layers.ts', './demos/02-focus/after.ts', './demos/shared/layersView.ts'],
+      dialog: ['./core/layers.ts', './demos/02-focus/dialog.ts', './demos/shared/dialogLayersView.ts'],
     },
   },
   {
@@ -101,8 +109,9 @@ function testSection(path: string) {
 const app = document.querySelector<HTMLElement>('#app')!
 const params = new URLSearchParams(location.search)
 const index = Number(params.get('demo') ?? 0) - 1
-const variant = params.get('v') === 'after' ? 'after' : 'before'
 const demo = demos[index]
+const v = params.get('v')
+const variant = v === 'after' ? 'after' : v === 'dialog' && demo?.dialog ? 'dialog' : 'before'
 
 const nav = h(
   'nav',
@@ -120,7 +129,7 @@ if (!demo) {
       'ul',
       { class: 'index' },
       ...demos.map((d, i) =>
-        h('li', {}, d.title, ' ', h('a', { href: `?demo=${i + 1}&v=before` }, '고치기 전'), ' ', h('a', { href: `?demo=${i + 1}&v=after` }, '고친 뒤')),
+        h('li', {}, d.title, ' ', h('a', { href: `?demo=${i + 1}&v=before` }, '고치기 전'), ' ', h('a', { href: `?demo=${i + 1}&v=after` }, '고친 뒤'), ' ', d.dialog ? h('a', { href: `?demo=${i + 1}&v=dialog` }, '<dialog>로') : ''),
       ),
     ),
   )
@@ -137,8 +146,9 @@ if (!demo) {
   app.append(
     h('h1', {}, demo.title),
     h('p', {}, demo.problem),
-    h('div', { class: 'tabs' }, link('before', '고치기 전'), link('after', '고친 뒤')),
+    h('div', { class: 'tabs' }, link('before', '고치기 전'), link('after', '고친 뒤'), demo.dialog ? link('dialog', '<dialog>로') : ''),
     variant === 'after' ? h('p', { class: 'fix' }, demo.fix) : '',
+    variant === 'dialog' ? h('p', { class: 'fix' }, demo.dialogNote ?? '') : '',
     h('ol', { class: 'steps' }, ...demo.steps.map(s => h('li', {}, s))),
     h(
       'div',
@@ -149,18 +159,18 @@ if (!demo) {
         {},
         h('h4', {}, '지금 키를 받는 곳'),
         focusBox,
-        variant === 'after' ? h('h4', {}, '지금 상태') : '',
-        variant === 'after' ? stateBox : '',
+        variant !== 'before' ? h('h4', {}, '지금 상태') : '',
+        variant !== 'before' ? stateBox : '',
         h('h4', {}, '일어난 일'),
         logBox,
       ),
     ),
     h('h2', {}, '유닛 테스트'),
-    ...(variant === 'after'
+    ...(variant !== 'before'
       ? testSection(demo.tests)
       : [h('p', {}, '유닛 테스트로는 쓸 수 없다. 닫을지, 보낼지, 받을지를 정하는 코드가 이벤트 핸들러 안에서 DOM을 직접 건드리고, 값을 넣고 값을 받을 함수가 없다. 확인하려면 화면을 띄워 그 순간을 만들어야 한다. 게다가 핸들러 하나씩은 맞게 동작한다. 버그는 둘이 만나는 곳에 있는데, 그 만남을 담은 코드가 없다.')]),
     h('h2', {}, '코드'),
-    ...demo.sources[variant].map(path =>
+    ...(demo.sources[variant] ?? []).map(path =>
       h('details', { open: !path.includes('/shared/') }, h('summary', {}, path.replace('./', 'src/')), h('pre', { class: 'code' }, raw[path] ?? '(없음)')),
     ),
   )
@@ -184,5 +194,5 @@ if (!demo) {
   setInterval(showFocus, 200)
   showFocus()
 
-  demo[variant](ctx)
+  demo[variant]!(ctx)
 }

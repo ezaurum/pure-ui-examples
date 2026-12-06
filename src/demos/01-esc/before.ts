@@ -57,4 +57,7 @@ export function before({ stage, log }: Ctx) {
 
   startBtn.onclick = openUpload
   helpBtn.onclick = openShortcuts
+  window.addEventListener('keydown', e => {
+    if (e.key === '?') openShortcuts()
+  })
 }

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { cancelUpload, layerProps, onEscape, open, startUpload, tick, type State } from './layers'
+import { cancelUpload, layerProps, onClosed, onEscape, open, startUpload, tick, type State } from './layers'
 
 test('업로드창 위에 안내창이 있으면 ESC는 안내창만 닫는다', () => {
   const s: State = { percent: 62, layers: [{ kind: 'upload', phase: 'uploading' }, { kind: 'shortcuts' }] }
@@ -31,6 +31,12 @@ test('맨 위 창만 입력을 받는다', () => {
   expect(props.map(p => p.inert)).toEqual([true, false])
   expect(props.map(p => p.autoFocus)).toEqual([false, true])
   expect(props.map(p => p.zIndex)).toEqual([0, 1])
+})
+
+test('브라우저가 닫은 창은 상태에서도 빠진다', () => {
+  const s: State = { percent: 62, layers: [{ kind: 'upload', phase: 'uploading' }, { kind: 'shortcuts' }] }
+  expect(onClosed(s, 'shortcuts').layers).toEqual([{ kind: 'upload', phase: 'uploading' }])
+  expect(onClosed(s, 'syncStatus')).toBe(s)
 })
 
 test('업로드를 시작하고, 위에 창이 떠도 진행률은 오른다', () => {

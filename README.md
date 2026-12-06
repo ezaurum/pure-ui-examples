@@ -13,6 +13,7 @@
 
 - `src/core/` 판단이 전부 여기 있다. 버그는 여기의 유닛 테스트(`*.test.ts`)가 잡는다. 브라우저가 필요 없다.
 - `src/demos/shared/` 생김새와 가짜 서버. 창 스택의 얇은 부분은 `layersView.ts`.
+- 1, 2번에는 `<dialog>`로 띄운 판(`dialog.ts`, `dialogLayersView.ts`)이 따로 있다. 쌓이는 순서와 포커스를 브라우저에 맡기면 판단(`onEscape`)만 남는다.
 
 ## 실행
 

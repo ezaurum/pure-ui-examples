@@ -100,3 +100,10 @@ input[type='text'] { font: inherit; padding: 8px 10px; border: 1px solid var(--l
 .tests { list-style: none; padding: 0; margin: 8px 0; font-size: 14px; line-height: 1.8; }
 .tests li::before { content: '✓ '; color: var(--ok); font-weight: 700; }
 .tests li.failed::before { content: '✗ '; color: var(--danger); }
+
+/* <dialog> 판의 창. 맨 위 층에 그려지므로 화면 가운데를 기준으로 놓는다 */
+dialog.win { position: fixed; inset: 0; margin: auto; height: fit-content; color: var(--ink); }
+dialog.win::backdrop { background: rgb(20 30 50 / 0.12); }
+dialog.win.upload { translate: -240px -20px; }
+dialog.win.shortcuts { translate: -90px 50px; }
+dialog.win.sync { translate: -220px 0; }

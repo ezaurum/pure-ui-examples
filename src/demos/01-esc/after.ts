@@ -11,5 +11,9 @@ export function after(ctx: Ctx) {
   const { update } = mountLayers(ctx)
 
   startBtn.onclick = () => update(startUpload, '업로드 시작')
-  helpBtn.onclick = () => update(s => open(s, { kind: 'shortcuts' }), '단축키 안내 열기')
+  const openHelp = () => update(s => open(s, { kind: 'shortcuts' }), '단축키 안내 열기')
+  helpBtn.onclick = openHelp
+  window.addEventListener('keydown', e => {
+    if (e.key === '?') openHelp()
+  })
 }

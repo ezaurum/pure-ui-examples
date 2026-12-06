@@ -46,9 +46,15 @@ export function tick(s: State): State {
   return { percent, layers: s.layers.map(l => (l.kind === 'upload' ? { ...l, phase: 'done' } : l)) }
 }
 
+/** 브라우저가 창을 닫았다(<dialog>의 close). 상태가 따라간다. */
+export function onClosed(s: State, kind: Layer['kind']): State {
+  if (!s.layers.some(l => l.kind === kind)) return s
+  return { ...s, layers: s.layers.filter(l => l.kind !== kind) }
+}
+
 export type LayerProps = { layer: Layer; zIndex: number; inert: boolean; autoFocus: boolean }
 
-/** 그릴 때 쓸 값. 쌓이는 순서와 입력받는 창이 같은 배열에서 나온다. */
+/** 그릴 때 쓸 값. 쌓이는 순서와 입력받는 창이 같은 배열에서 나온다. <dialog>로 띄우면 필요 없다. */
 export function layerProps(layers: Layer[]): LayerProps[] {
   return layers.map((layer, i) => {
     const isTop = i === layers.length - 1

@@ -32,8 +32,11 @@ export type Demo = {
   steps: string[]
   before: (ctx: Ctx) => void
   after: (ctx: Ctx) => void
+  /** 같은 판단을 브라우저의 <dialog>에 얹은 판. 있는 상황에만 있다 */
+  dialog?: (ctx: Ctx) => void
+  dialogNote?: string
   tests: string
-  sources: { before: string[]; after: string[] }
+  sources: { before: string[]; after: string[]; dialog?: string[] }
 }
 
 /** 창 안에서 지금 보이는 첫 버튼이나 입력창에 포커스를 준다. */
