@@ -128,3 +128,5 @@ dialog.win.sync { translate: -220px 0; }
 .hljs-attr, .hljs-property, .hljs-params { color: var(--ink); }
 .hljs-subst { color: var(--ink); }
 blockquote { margin: 8px 0 14px; padding: 2px 14px; border-left: 3px solid var(--line); color: var(--muted); }
+blockquote p { color: var(--ink); }
+blockquote cite { display: block; margin: 4px 0 6px; font-size: 13px; font-style: normal; }

@@ -1,8 +1,8 @@
 # 화면 = f(상태) 예시
 
-바탕이 된 글: [Pure UI](https://rauchg.com/2015/pure-ui) (Guillermo Rauch, 2015)
-
 > The fundamental idea I want to discuss is the definition of an application’s UI as a pure function of application state.
+>
+> Guillermo Rauch, [Pure UI](https://rauchg.com/2015/pure-ui), 2015
 
 돌아가는 것: https://ezaurum.com/pure-ui-examples/
 
