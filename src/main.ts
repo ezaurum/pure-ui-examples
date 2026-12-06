@@ -181,6 +181,7 @@ if (!demo) {
     h('h1', {}, '화면 = f(상태) 예시'),
     h('p', {}, '같은 상황을 두 가지로 짰다. 고치기 전은 창과 호출이 각자 처리하고, 고친 뒤는 상태 하나를 거친다.'),
     h('p', {}, '바탕이 된 글: ', h('a', { href: 'https://rauchg.com/2015/pure-ui' }, 'Pure UI (Guillermo Rauch, 2015)')),
+    h('blockquote', {}, 'The fundamental idea I want to discuss is the definition of an application’s UI as a pure function of application state.'),
     h(
       'ul',
       { class: 'index' },
